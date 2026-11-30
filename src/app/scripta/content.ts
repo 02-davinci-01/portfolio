@@ -563,7 +563,7 @@ sendReport() { … }
       h2(5, "s6", "On the idea of a triptych"),
       {
         type: "p",
-        html: "On a random Tuesday, while watching Claude take my employment idea, I got the idea of tying the two worlds together: a triptych made of technical topics. Moreover, I wanted to experiment with more immersive UI designs and push the limits of what can be achieved in a web browser.",
+        html: "On a random Tuesday, while watching Claude take my employment, I got the idea of tying the two worlds together: a triptych made of technical topics. Moreover, I wanted to experiment with more immersive UI designs and push the limits of what can be achieved in a web browser.",
       },
       {
         type: "p",
