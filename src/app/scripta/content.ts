@@ -181,10 +181,6 @@ export const posts: Post[] = [
       layer(0, "a receptionist with a ledger"),
       {
         type: "p",
-        html: "Cron is older than most of us and simpler than all of us. It's a daemon, <code class=\"inl\">crond</code>, that wakes up once a minute, reads every line of every crontab, compares the five little stars against the wall clock and, for every line that matches, starts a process. That's it. That's the whole job (sorry).",
-      },
-      {
-        type: "p",
         html: "The easiest way I found to hold it in my head is <mark>a hotel receptionist with a ledger of wake-up calls</mark>. Every minute she looks at the clock, runs her finger down the ledger, and rings the rooms whose time has come. She doesn't care what happens after the phone rings. She doesn't know if you woke up. She'll ring again tomorrow.",
       },
       {
