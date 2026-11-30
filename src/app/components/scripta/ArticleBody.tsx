@@ -3,6 +3,22 @@ import Schematic from "./Schematic";
 import Diagram from "./Diagram";
 import type { Block } from "@/app/scripta/content";
 
+/* Three pointed arches — a tiny triptych with one panel lit (the layer). */
+const ARCHES = [
+  "M1 13 V6 A5 5 0 0 1 4.5 1 A5 5 0 0 1 8 6 V13 Z",
+  "M10 13 V5 A6 6 0 0 1 14 0 A6 6 0 0 1 18 5 V13 Z",
+  "M20 13 V6 A5 5 0 0 1 23.5 1 A5 5 0 0 1 27 6 V13 Z",
+];
+function PanelGlyph({ lit }: { lit: number }) {
+  return (
+    <svg className="ly-g" width="28" height="14" viewBox="0 0 28 14" aria-hidden="true">
+      {ARCHES.map((d, i) => (
+        <path key={i} d={d} className={i === lit ? "on" : undefined} />
+      ))}
+    </svg>
+  );
+}
+
 /**
  * Renders the article block model into the reading column. `html` fields carry
  * trusted, authored markup (from content.ts) — the MDX-equivalent output — so
@@ -19,6 +35,52 @@ export default function ArticleBody({ body }: { body: Block[] }) {
                 <span className="rn">{block.rn}</span>
                 {block.text}
               </h2>
+            );
+          case "h3":
+            return (
+              <h3 className={block.layer !== undefined ? "layer" : undefined} key={i}>
+                {block.layer !== undefined && (
+                  <span className="ly">
+                    <PanelGlyph lit={block.layer} />
+                    Layer {block.layer}
+                  </span>
+                )}
+                <span className="ly-t">{block.text}</span>
+              </h3>
+            );
+          case "ul":
+            return (
+              <ul className="alist" key={i}>
+                {block.items.map((it, j) => (
+                  <li key={j} dangerouslySetInnerHTML={{ __html: it }} />
+                ))}
+              </ul>
+            );
+          case "table":
+            return (
+              <figure className="tblfig" key={i}>
+                <div className="tblwrap">
+                  <table className="tbl">
+                    <thead>
+                      <tr>
+                        {block.head.map((h) => (
+                          <th key={h}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.map((row, j) => (
+                        <tr key={j}>
+                          {row.map((cell, k) => (
+                            <td key={k} dangerouslySetInnerHTML={{ __html: cell }} />
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {block.caption && <figcaption className="figcap">{block.caption}</figcaption>}
+              </figure>
             );
           case "p":
             return <p key={i} dangerouslySetInnerHTML={{ __html: block.html }} />;

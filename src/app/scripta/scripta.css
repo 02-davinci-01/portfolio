@@ -1480,6 +1480,7 @@
   letter-spacing: 0.04em;
   color: var(--accent);
   padding-top: 17px;
+  padding-right: 12px;
 }
 .scripta-page .defs dd {
   font-family: var(--read);
@@ -2116,4 +2117,299 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Triptych furniture — layer sub-heads, reference table, plain lists,
+   and the looping triptych hero (cron · tick · job · worker · thread)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* sub-heads */
+.scripta-page .article h3 {
+  font-family: var(--disp);
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 36px 0 14px;
+}
+.scripta-page .article h3.layer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 40px;
+}
+.scripta-page .article h3 .ly {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.scripta-page .ly-g path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.scripta-page .ly-g path.on {
+  fill: var(--accent);
+  opacity: 1;
+}
+.scripta-page .article h3 .ly-t::first-letter {
+  text-transform: uppercase;
+}
+
+/* plain list in the reading column */
+.scripta-page .article .alist {
+  margin: -6px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.scripta-page .article .alist li {
+  position: relative;
+  font-family: var(--read);
+  font-size: 18px;
+  line-height: 1.65;
+  color: #2a2a28;
+  padding-left: 22px;
+  margin-bottom: 8px;
+}
+.scripta-page .article .alist li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.72em;
+  width: 8px;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* reference table */
+.scripta-page .tblfig {
+  margin: 26px 0 30px;
+}
+.scripta-page .tblwrap {
+  overflow-x: auto;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--hair);
+  -webkit-overflow-scrolling: touch;
+}
+.scripta-page .tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.scripta-page .tbl th {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-align: left;
+  padding: 11px 14px 9px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.scripta-page .tbl td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--hair-soft);
+  vertical-align: top;
+  font-family: var(--read);
+  font-size: 16px;
+  line-height: 1.45;
+  color: #2a2a28;
+}
+.scripta-page .tbl tr:last-child td {
+  border-bottom: 0;
+}
+.scripta-page .tbl td:first-child {
+  white-space: nowrap;
+}
+.scripta-page .tbl td:nth-child(2) {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  padding-top: 13px;
+  white-space: nowrap;
+}
+.scripta-page .tbl code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--accent);
+}
+@media (max-width: 560px) {
+  .scripta-page .tbl td {
+    font-size: 15px;
+  }
+  .scripta-page .tbl td:first-child {
+    white-space: normal;
+    min-width: 92px;
+  }
+}
+
+/* triptych hero */
+.scripta-page .dg-hero .dg-tri {
+  max-width: 560px;
+}
+.scripta-page .dg-arch {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.scripta-page .dg-arch-in {
+  fill: none;
+  stroke: rgba(43, 58, 78, 0.22);
+  stroke-width: 1;
+}
+.scripta-page .dg .hx-glow {
+  fill: rgba(61, 86, 112, 0.1);
+  opacity: 0;
+  animation: hx-glow 4.8s ease-out var(--delay, 0s) infinite both;
+}
+.scripta-page .dg .hx-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hx-ring 4.8s ease-out var(--delay, 0s) infinite both;
+}
+.scripta-page .dg .hx-hop {
+  fill: var(--accent);
+  opacity: 0;
+  animation: hx-hop 4.8s cubic-bezier(0.45, 0, 0.25, 1) var(--delay, 0s) infinite both;
+}
+.scripta-page .dg .hx-wave {
+  opacity: 0.35;
+  animation: hx-wave 0.9s ease-in-out var(--delay, 0s) infinite both;
+}
+@keyframes hx-glow {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes hx-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.5);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes hx-hop {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * -1), 0);
+  }
+  4% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+@keyframes hx-wave {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── a little colour, kept quiet ──
+   gilt  = time, the clock (the gilding on an altarpiece frame)
+   sage  = healthy, done
+   rose  = crashed, failed (shares the terracotta of .dg-danger)
+   steel (--accent) stays the default ink for everything else */
+.scripta-page {
+  --gilt: #a9852f;
+  --gilt-ink: #8c6c22;
+  --gilt-wash: #fbf5e6;
+  --sage: #6b8a5a;
+  --sage-ink: #557245;
+  --sage-wash: #f0f5ec;
+  --rose: #9a4a3a;
+  --rose-wash: #fbf1ee;
+}
+.scripta-page .dg-gilt {
+  fill: var(--gilt-wash);
+  stroke: var(--gilt);
+}
+.scripta-page .dg-sage {
+  fill: var(--sage-wash);
+  stroke: var(--sage);
+}
+.scripta-page .dg-rose {
+  fill: var(--rose-wash);
+  stroke: var(--rose);
+}
+.scripta-page .dg-fill-gilt {
+  fill: var(--gilt);
+}
+.scripta-page .dg-fill-sage {
+  fill: var(--sage);
+}
+.scripta-page .dg-ln-gilt {
+  stroke: var(--gilt);
+}
+.scripta-page .dg-dash-rose {
+  stroke: var(--rose);
+  opacity: 0.6;
+}
+.scripta-page .dg-store-gilt {
+  fill: rgba(169, 133, 47, 0.08);
+  stroke: var(--gilt);
+}
+.scripta-page .dg-g {
+  font-size: 10.5px;
+  fill: var(--gilt-ink);
+}
+.scripta-page .dg-ok {
+  font-size: 10.5px;
+  fill: var(--sage-ink);
+}
+.scripta-page .dg-bad {
+  font-size: 10.5px;
+  fill: var(--rose);
+}
+
+/* hero panels — warm at the top of the day, cool in the record, green where the work happens */
+.scripta-page .dg-arch-gilt {
+  fill: #fdf9ef;
+}
+.scripta-page .dg-arch-sage {
+  fill: #f6f9f3;
+}
+.scripta-page .dg .hx-glow-gilt {
+  fill: rgba(169, 133, 47, 0.14);
+}
+.scripta-page .dg .hx-glow-sage {
+  fill: rgba(107, 138, 90, 0.13);
+}
+.scripta-page .dg .hx-ring-gilt {
+  stroke: var(--gilt);
 }

@@ -2,7 +2,24 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DiagramKey } from "@/app/scripta/content";
-import { Chain, Handshake, Mitm, OffloadTall, OffloadWide, Paint, Signature } from "./figures";
+import {
+  Chain,
+  Clock,
+  EventLoop,
+  Guard,
+  Handshake,
+  Lease,
+  Ledger,
+  Lifecycle,
+  Mitm,
+  OffloadTall,
+  OffloadWide,
+  Paint,
+  Runners,
+  Signature,
+  Switch,
+  Triptych,
+} from "./figures";
 
 /* "once" figures play their build-up the first time they scroll into view
    (with a replay button); "loop" figures run only while on screen. */
@@ -33,6 +50,15 @@ const FIGURES: Record<DiagramKey, { mode: "once" | "loop"; render: () => ReactNo
   signature: { mode: "once", render: () => <Signature /> },
   chain: { mode: "once", render: () => <Chain /> },
   handshake: { mode: "once", render: () => <Handshake /> },
+  triptych: { mode: "loop", render: () => <Triptych /> },
+  ledger: { mode: "once", render: () => <Ledger /> },
+  runners: { mode: "once", render: () => <Runners /> },
+  eventloop: { mode: "once", render: () => <EventLoop /> },
+  guard: { mode: "once", render: () => <Guard /> },
+  clock: { mode: "once", render: () => <Clock /> },
+  lifecycle: { mode: "once", render: () => <Lifecycle /> },
+  lease: { mode: "once", render: () => <Lease /> },
+  switch: { mode: "once", render: () => <Switch /> },
 };
 
 function useFigurePlay(mode: "once" | "loop") {

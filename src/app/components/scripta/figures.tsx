@@ -49,7 +49,8 @@ function Mv({
   );
 }
 
-/* text — c: t (body) · s (small/faint) · k (kicker caps) · h (heading) · a (accent) · i (inverse) */
+/* text — c: t (body) · s (small/faint) · k (kicker caps) · h (heading) · a (accent) · i (inverse)
+ *        g (gilt — time, the clock) · ok (sage — healthy, done) · bad (terracotta — crashed, failed) */
 function T({
   x,
   y,
@@ -59,7 +60,7 @@ function T({
 }: {
   x: number;
   y: number;
-  c?: "t" | "s" | "k" | "h" | "a" | "i";
+  c?: "t" | "s" | "k" | "h" | "a" | "i" | "g" | "ok" | "bad";
   a?: "start" | "middle" | "end";
   children: ReactNode;
 }) {
@@ -121,7 +122,25 @@ function Ar({
   );
 }
 
-function Box({ x, y, w, h, soft, danger }: { x: number; y: number; w: number; h: number; soft?: boolean; danger?: boolean }) {
+type Tone = "gilt" | "sage" | "rose";
+
+function Box({
+  x,
+  y,
+  w,
+  h,
+  soft,
+  danger,
+  tone,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  soft?: boolean;
+  danger?: boolean;
+  tone?: Tone;
+}) {
   return (
     <rect
       x={x}
@@ -129,7 +148,7 @@ function Box({ x, y, w, h, soft, danger }: { x: number; y: number; w: number; h:
       width={w}
       height={h}
       rx={2}
-      className={danger ? "dg-box dg-danger" : soft ? "dg-box dg-soft" : "dg-box"}
+      className={danger ? "dg-box dg-danger" : tone ? `dg-box dg-${tone}` : soft ? "dg-box dg-soft" : "dg-box"}
     />
   );
 }
@@ -614,6 +633,682 @@ export function Handshake() {
         <T x={104} y={338} c="t">200 OK</T>
         <Ar x1={L - 8} y1={346} x2={C} y2={346} strong />
         <Lock x={104} y={362} filled />
+      </R>
+    </svg>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   God said let there be light, but the cron didn't run
+   cron · tick · job · worker · thread — a triptych, three layers deep
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* A pointed (lancet) arch: springs from the sides at `rise` below the apex.
+   Each side is an arc of radius r centred on the opposite springer line. */
+function archPath(x: number, w: number, top: number, bottom: number, r: number) {
+  const half = w / 2;
+  const rise = Math.sqrt(r * r - (r - half) * (r - half));
+  const spring = r2(top + rise);
+  return `M${x} ${bottom} V${spring} A${r} ${r} 0 0 1 ${r2(x + half)} ${top} A${r} ${r} 0 0 1 ${x + w} ${spring} V${bottom} Z`;
+}
+
+/* a small quartz point, tip at (x, y) */
+function Quartz({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  const p = (dx: number, dy: number) => `${r2(x + dx * s)},${r2(y + dy * s)}`;
+  return (
+    <g>
+      <polygon points={[p(0, 0), p(10, 12), p(10, 48), p(-10, 48), p(-10, 12)].join(" ")} className="dg-box dg-gilt" />
+      <path d={`M${p(-10, 12)} L${p(0, 18)} L${p(10, 12)} M${p(0, 18)} L${p(0, 48)}`.replace(/,/g, " ")} className="dg-ln dg-ln-gilt" opacity={0.6} />
+    </g>
+  );
+}
+
+/* a chip with pins, centred on (x, y) */
+function Chip({ x, y, w = 44, label }: { x: number; y: number; w?: number; label: string }) {
+  const h = w;
+  const pins = [0.25, 0.5, 0.75];
+  return (
+    <g>
+      {pins.map((f) => (
+        <g key={f}>
+          <line x1={x - w / 2 + w * f} y1={y - h / 2 - 6} x2={x - w / 2 + w * f} y2={y - h / 2} className="dg-ln" />
+          <line x1={x - w / 2 + w * f} y1={y + h / 2} x2={x - w / 2 + w * f} y2={y + h / 2 + 6} className="dg-ln" />
+          <line x1={x - w / 2 - 6} y1={y - h / 2 + h * f} x2={x - w / 2} y2={y - h / 2 + h * f} className="dg-ln" />
+          <line x1={x + w / 2} y1={y - h / 2 + h * f} x2={x + w / 2 + 6} y2={y - h / 2 + h * f} className="dg-ln" />
+        </g>
+      ))}
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={2} className="dg-box" />
+      <T x={x} y={y + 4} c="t">{label}</T>
+    </g>
+  );
+}
+
+/* an interrupt burst centred on (x, y) */
+function Burst({ x, y, r = 9 }: { x: number; y: number; r?: number }) {
+  const spokes = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
+  return (
+    <g>
+      {spokes.map((a) => (
+        <line
+          key={a}
+          x1={r2(x + Math.cos(a) * (r * 0.75))}
+          y1={r2(y + Math.sin(a) * (r * 0.75))}
+          x2={r2(x + Math.cos(a) * (r * 1.35))}
+          y2={r2(y + Math.sin(a) * (r * 1.35))}
+          className="dg-ln dg-ln-gilt"
+        />
+      ))}
+      <circle cx={x} cy={y} r={r * 0.5} className="dg-fill-gilt" />
+    </g>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. I — the triptych (hero, looping)
+   the clock rings → the job is written down → a thread does the work
+   ───────────────────────────────────────────────────────────────── */
+
+const TRI = [
+  { x: 6, w: 100, top: 40, r: 62, cx: 56, delay: 0, tint: "gilt" },
+  { x: 118, w: 124, top: 16, r: 77, cx: 180, delay: 1.8, tint: "steel" },
+  { x: 254, w: 100, top: 40, r: 62, cx: 304, delay: 3.6, tint: "sage" },
+];
+const TRI_BOTTOM = 198;
+
+export function Triptych() {
+  return (
+    <svg viewBox="0 0 360 252" className="dg-svg dg-tri" role="img" aria-label="A triptych of three arched panels. Left, the clock: a quartz crystal rings at 09:00. Centre, the record: the job is written down as a hash in Redis. Right, the labour: a thread runs it on a core. A pulse travels from panel to panel.">
+      {TRI.map((p, i) => (
+        <g key={i}>
+          <path d={archPath(p.x, p.w, p.top, TRI_BOTTOM, p.r)} className={`dg-arch dg-arch-${p.tint}`} />
+          <path d={archPath(p.x, p.w, p.top, TRI_BOTTOM, p.r)} className={`pk hx-glow hx-glow-${p.tint}`} style={{ "--delay": `${p.delay}s` } as Vars} />
+          <path d={archPath(p.x + 6, p.w - 12, p.top + 9, TRI_BOTTOM - 6, p.r - 6)} className="dg-arch-in" />
+        </g>
+      ))}
+      <rect x={2} y={TRI_BOTTOM} width={356} height={7} rx={1} className="dg-box dg-gilt" />
+
+      {/* I — the clock */}
+      <circle cx={56} cy={124} r={24} className="pk hx-ring hx-ring-gilt" style={{ "--delay": "0s" } as Vars} />
+      <Quartz x={56} y={100} s={0.9} />
+      <path d="M72 112 q5 10 0 20 M78 106 q8 16 0 32" className="dg-ln dg-ln-gilt pk hx-wave" />
+      <path d="M40 112 q-5 10 0 20 M34 106 q-8 16 0 32" className="dg-ln dg-ln-gilt pk hx-wave" />
+      <T x={56} y={168} c="g">09:00 · ring</T>
+      <T x={56} y={182} c="s">tick, tick…</T>
+
+      {/* II — the record */}
+      <Box x={134} y={92} w={92} h={72} />
+      <T x={180} y={108} c="t">bull:mail:42</T>
+      <line x1={142} y1={115} x2={218} y2={115} className="dg-hair" />
+      <T x={144} y={129} c="s" a="start">name</T>
+      <T x={216} y={129} c="s" a="end">send</T>
+      <T x={144} y={142} c="s" a="start">attempts</T>
+      <T x={216} y={142} c="s" a="end">0</T>
+      <T x={144} y={155} c="s" a="start">state</T>
+      <T x={216} y={155} c="a" a="end">wait</T>
+      <T x={180} y={80} c="k">hash</T>
+      <T x={180} y={182} c="s">written down</T>
+
+      {/* III — the labour */}
+      <Chip x={304} y={124} w={40} label="core" />
+      <rect x={284} y={104} width={40} height={40} rx={2} className="pk hx-glow" style={{ "--delay": "3.6s", fill: "rgba(107,138,90,0.32)" } as Vars} />
+      <T x={304} y={168} c="ok">PC → 0x4f2</T>
+      <T x={304} y={182} c="s">runs the job</T>
+
+      {/* the pulse, hopping panel to panel along the sill */}
+      <rect x={174} y={188} width={12} height={6} rx={1.5} className="pk hx-hop" style={{ "--dx": "124px", "--delay": "0.4s" } as Vars} />
+      <rect x={298} y={188} width={12} height={6} rx={1.5} className="pk hx-hop" style={{ "--dx": "124px", "--delay": "2.2s" } as Vars} />
+
+      <T x={56} y={226} c="k">I · the clock</T>
+      <T x={180} y={226} c="k">II · the record</T>
+      <T x={304} y={226} c="k">III · the labour</T>
+      <T x={56} y={242} c="s">cron · tick</T>
+      <T x={180} y={242} c="s">job</T>
+      <T x={304} y={242} c="s">worker · thread</T>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. II — the receptionist's ledger
+   ───────────────────────────────────────────────────────────────── */
+
+const LEDGER: { expr: string; cmd: string; pid?: number }[] = [
+  { expr: "0 9 * * *", cmd: "backup.sh", pid: 811 },
+  { expr: "*/5 * * * *", cmd: "ping.sh", pid: 812 },
+  { expr: "30 2 * * 1", cmd: "report.sh" },
+  { expr: "0 9 * * 1-5", cmd: "standup.sh", pid: 813 },
+];
+
+export function Ledger() {
+  const rowY = (i: number) => 74 + i * 28;
+  return (
+    <svg viewBox="0 0 340 222" className="dg-svg" role="img" aria-label="A crontab with four lines checked against the clock at Monday 09:00. Three lines match and each gets its own new process; the 2:30am line is skipped. Cron never checks what happened after.">
+      <R at={0}>
+        <T x={4} y={14} c="k" a="start">crontab · the ledger</T>
+        <Box x={4} y={24} w={212} h={140} />
+        <T x={16} y={44} c="s" a="start">m h dom mon dow</T>
+        <T x={204} y={44} c="s" a="end">command</T>
+        <line x1={12} y1={52} x2={208} y2={52} className="dg-hair" />
+        {LEDGER.map((l, i) => (
+          <g key={l.cmd}>
+            <T x={16} y={rowY(i)} c="t" a="start">{l.expr}</T>
+            <T x={204} y={rowY(i)} c="s" a="end">{l.cmd}</T>
+          </g>
+        ))}
+      </R>
+      <R at={0.3}>
+        <T x={336} y={12} c="k" a="end">now</T>
+        <Box x={252} y={20} w={84} h={32} tone="gilt" />
+        <T x={294} y={35} c="h">09:00</T>
+        <T x={294} y={47} c="s">monday</T>
+      </R>
+
+      {/* her finger, running down the ledger */}
+      <Mv at={0.6} dy={3 * 28} dur={2.2} linear>
+        <rect x={8} y={rowY(3) - 13} width={204} height={18} rx={2} className="dg-store dg-store-gilt" />
+      </Mv>
+
+      {LEDGER.map((l, i) => {
+        const y = rowY(i);
+        const at = 0.8 + i * 0.7;
+        if (!l.pid)
+          return (
+            <R at={at} key={l.cmd}>
+              <T x={256} y={y} c="s" a="start">· not now</T>
+            </R>
+          );
+        return (
+          <R at={at} key={l.cmd}>
+            <Ar x1={216} y1={y - 4} x2={252} y2={y - 4} />
+            <Box x={252} y={y - 15} w={84} h={22} tone="sage" />
+            <T x={294} y={y} c="t">pid {l.pid}</T>
+          </R>
+        );
+      })}
+
+      <R at={3.6}>
+        <T x={294} y={182} c="s">did you wake up?</T>
+        <T x={294} y={194} c="s">she won&apos;t know</T>
+        <T x={110} y={186} c="a">read → compare → spawn → forget</T>
+        <T x={110} y={202} c="s">every minute · nothing finer</T>
+      </R>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. III — one runner per ring vs one person doing everything
+   ───────────────────────────────────────────────────────────────── */
+
+export function Runners() {
+  const procs = [
+    { y: 26, pid: "pid 811", job: "backup.sh ✓", bad: false },
+    { y: 76, pid: "pid 812", job: "ping.sh ✗ crashed", bad: true },
+    { y: 126, pid: "pid 813", job: "standup.sh ✓", bad: false },
+  ];
+  return (
+    <svg viewBox="0 0 340 224" className="dg-svg" role="img" aria-label="Left, crond: three separate processes; the middle one crashes and the other two are unaffected. Right, Node: one process with one JS thread running requests and a long cron callback in sequence, so the requests behind it wait.">
+      <R at={0}>
+        <T x={4} y={14} c="k" a="start">crond · a runner per ring</T>
+        <T x={184} y={14} c="k" a="start">node · one person</T>
+      </R>
+      {procs.map((p, i) => (
+        <R at={0.25 + i * 0.3} key={p.pid}>
+          <Box x={4} y={p.y} w={150} h={38} danger={p.bad} tone={p.bad ? undefined : "sage"} />
+          <T x={16} y={p.y + 16} c="h" a="start">{p.pid}</T>
+          <T x={16} y={p.y + 30} c={p.bad ? "bad" : "ok"} a="start">{p.job}</T>
+        </R>
+      ))}
+      <R at={1.3}>
+        <T x={79} y={186} c="a">a crash stays in its room</T>
+        <T x={79} y={200} c="s">a process start per ring</T>
+      </R>
+
+      <R at={0.4}>
+        <Box x={184} y={26} w={152} h={150} />
+        <T x={196} y={44} c="s" a="start">one process, one thread</T>
+      </R>
+      <R at={0.8}>
+        <Box x={196} y={54} w={128} h={18} tone="sage" />
+        <T x={206} y={67} c="ok" a="start">GET /a ✓</T>
+      </R>
+      <R at={1.3} pop>
+        <rect x={196} y={78} width={128} height={44} rx={2} className="dg-fill-gilt" />
+        <T x={260} y={98} c="i">cron callback</T>
+        <T x={260} y={113} c="i">
+          <tspan className="dg-s" style={{ fill: "#fbf3df" }}>blocks for 10 s</tspan>
+        </T>
+      </R>
+      <R at={1.9}>
+        <Box x={196} y={128} w={128} h={18} soft />
+        <T x={206} y={141} c="s" a="start">GET /b · waiting</T>
+        <Box x={196} y={150} w={128} h={18} soft />
+        <T x={206} y={163} c="s" a="start">GET /c · waiting</T>
+      </R>
+      <R at={2.4}>
+        <T x={260} y={192} c="a">blocks → everybody waits</T>
+        <T x={260} y={206} c="s">throws → hotel goes down</T>
+      </R>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. IV — the event loop, one lap
+   ───────────────────────────────────────────────────────────────── */
+
+const PHASES = [
+  { name: "timers", hint: "cron lands here", key: true },
+  { name: "pending", hint: "deferred sys cbs" },
+  { name: "idle · prepare", hint: "housekeeping" },
+  { name: "poll", hint: "wait for I/O" },
+  { name: "check", hint: "setImmediate" },
+  { name: "close", hint: "sockets closing" },
+];
+
+export function EventLoop() {
+  const cx = 170;
+  const cy = 134;
+  const r = 94;
+  const at = (deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return { x: r2(cx + r * Math.cos(a)), y: r2(cy + r * Math.sin(a)) };
+  };
+  return (
+    <svg viewBox="0 0 340 300" className="dg-svg" role="img" aria-label="The Node event loop as a circle of six phases, in order: timers, pending callbacks, idle and prepare, poll, check, close. Timers is where a cron callback runs. Below, libuv's pool of four threads handles fs, DNS, crypto and zlib.">
+      <R at={0}>
+        <circle cx={cx} cy={cy} r={r} className="dg-dash" />
+        {[-60, 0, 60, 120, 180, 240].map((deg) => {
+          const a = at(deg - 4);
+          const b = at(deg + 4);
+          return <Ar key={deg} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+        })}
+        <T x={cx} y={cy - 2} c="h">one JS thread</T>
+        <T x={cx} y={cy + 12} c="s">round and round</T>
+      </R>
+      {PHASES.map((p, i) => {
+        const c = at(-90 + i * 60);
+        return (
+          <R at={0.3 + i * 0.35} key={p.name}>
+            <Box x={c.x - 54} y={c.y - 16} w={108} h={32} tone={p.key ? "gilt" : undefined} />
+            {p.key && <rect x={c.x - 54} y={c.y - 16} width={3} height={32} className="dg-fill-gilt" />}
+            <T x={c.x} y={c.y - 2} c="h">{p.name}</T>
+            <T x={c.x} y={c.y + 11} c={p.key ? "g" : "s"}>{p.hint}</T>
+          </R>
+        );
+      })}
+      <R at={2.6}>
+        <line x1={cx} y1={cy + r + 16} x2={cx} y2={262} className="dg-dash" />
+        <Box x={44} y={262} w={252} h={30} soft />
+        <T x={cx} y={274} c="t">libuv pool × 4 threads</T>
+        <T x={cx} y={286} c="s">fs · dns.lookup · crypto · zlib</T>
+      </R>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. V — the guard: one 9am, three replicas, one winner
+   ───────────────────────────────────────────────────────────────── */
+
+export function Guard() {
+  const reps = [
+    { y: 30, name: "replica A", reply: "OK → runs", win: true },
+    { y: 96, name: "replica B", reply: "nil → skip", win: false },
+    { y: 162, name: "replica C", reply: "nil → skip", win: false },
+  ];
+  return (
+    <svg viewBox="0 0 340 214" className="dg-svg" role="img" aria-label="Three replicas fire the same cron at 09:00 and each sends SET lock:report with its own uuid, NX and a 60 second expiry to Redis. Replica A gets OK and runs; B and C get nil and skip. A keeps a heartbeat that extends the key only while the value is still its own uuid.">
+      {reps.map((r, i) => (
+        <R at={i * 0.15} key={r.name}>
+          <Box x={4} y={r.y} w={96} h={38} tone={r.win ? "sage" : undefined} soft={!r.win} />
+          <T x={52} y={r.y + 16} c="h">{r.name}</T>
+          <T x={52} y={r.y + 30} c="s">09:00 tick</T>
+        </R>
+      ))}
+      <R at={0.5}>
+        <Box x={200} y={76} w={136} h={74} />
+        <T x={268} y={96} c="h">redis</T>
+        <T x={268} y={116} c="t">SET lock:report</T>
+        <T x={268} y={131} c="s">&lt;uuid&gt; NX PX 60s</T>
+      </R>
+      <R at={0.9}>
+        {reps.map((r) => (
+          <Ar key={r.name} x1={100} y1={r.y + 19} x2={200} y2={113} />
+        ))}
+      </R>
+      {reps.map((r, i) => (
+        <R at={1.6 + i * 0.2} key={`r${r.name}`}>
+          <T x={106} y={r.y + (i === 0 ? 8 : i === 1 ? 10 : 38)} c={r.win ? "ok" : "s"} a="start">
+            {r.reply}
+          </T>
+        </R>
+      ))}
+      <R at={2.5}>
+        <path d="M52 30 Q160 -10 268 76" className="dg-dash dg-dash-rose" />
+        <T x={196} y={16} c="bad" a="start">♥ heartbeat</T>
+        <T x={268} y={170} c="ok">one winner per tick</T>
+        <T x={268} y={186} c="s">heartbeat: still my uuid?</T>
+        <T x={268} y={198} c="s">→ extend the expiry</T>
+      </R>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. VI — the clock: tick, count, compare, ring (+ the receptionist)
+   ───────────────────────────────────────────────────────────────── */
+
+export function Clock() {
+  const heap = [
+    { x: 276, y: 64, v: "576" },
+    { x: 244, y: 112, v: "900" },
+    { x: 308, y: 112, v: "1.2k" },
+    { x: 226, y: 158, v: "4k" },
+    { x: 262, y: 158, v: "9k" },
+    { x: 308, y: 158, v: "2k" },
+  ];
+  const edges = [
+    [0, 1],
+    [0, 2],
+    [1, 3],
+    [1, 4],
+    [2, 5],
+  ];
+  return (
+    <svg viewBox="0 0 340 252" className="dg-svg" role="img" aria-label="Hardware on the left: a quartz crystal ticks, a counter counts up to 1 048 571, a compare register holds 1 048 576, and when they meet the core gets an interrupt. A battery-powered RTC keeps the date while off. Software on the right: a min-heap of every alarm, with only the soonest one programmed into the compare register.">
+      <R at={0}>
+        <T x={4} y={14} c="k" a="start">hardware · per core</T>
+        <Quartz x={34} y={26} s={0.9} />
+        <T x={34} y={84} c="s">quartz</T>
+      </R>
+      <R at={0.3}>
+        <path d="M50 38 q4 8 0 16 M56 34 q6 12 0 24" className="dg-ln dg-ln-gilt" />
+        <Ar x1={64} y1={46} x2={96} y2={46} />
+        <T x={80} y={40} c="g">tick</T>
+        <Box x={96} y={28} w={92} h={36} />
+        <T x={142} y={42} c="s">count</T>
+        <T x={142} y={56} c="t">1 048 571</T>
+      </R>
+      <R at={0.8}>
+        <Box x={4} y={104} w={76} h={36} soft />
+        <T x={42} y={119} c="s">RTC · battery</T>
+        <T x={42} y={132} c="s">date when off</T>
+      </R>
+      <R at={0.9}>
+        <Ar x1={142} y1={64} x2={142} y2={94} />
+        <T x={148} y={83} c="s" a="start">== ?</T>
+        <Box x={96} y={94} w={92} h={36} tone="gilt" />
+        <T x={142} y={108} c="s">compare</T>
+        <T x={142} y={122} c="t">1 048 576</T>
+      </R>
+
+      <R at={1.4}>
+        <T x={336} y={14} c="k" a="end">software · receptionist</T>
+        {edges.map(([a, b]) => (
+          <line key={`${a}${b}`} x1={heap[a].x} y1={heap[a].y} x2={heap[b].x} y2={heap[b].y} className="dg-ln" />
+        ))}
+        {heap.map((n, i) => (
+          <g key={n.v}>
+            <circle cx={n.x} cy={n.y} r={14} className={i === 0 ? "dg-fill-gilt" : "dg-box"} />
+            <T x={n.x} y={n.y + 4} c={i === 0 ? "i" : "s"}>
+              {i === 0 ? <tspan style={{ fontSize: 10 }}>{n.v}</tspan> : n.v}
+            </T>
+          </g>
+        ))}
+        <T x={268} y={192} c="s">min-heap of every alarm</T>
+        <T x={268} y={204} c="s">soonest on top</T>
+      </R>
+      <R at={2.0}>
+        <Ar x1={262} y1={66} x2={190} y2={110} dash />
+        <T x={268} y={226} c="g">only the top one</T>
+        <T x={268} y={240} c="g">goes into compare</T>
+      </R>
+
+      <R at={2.6}>
+        <Ar x1={142} y1={130} x2={142} y2={150} />
+      </R>
+      <R at={2.8} pop>
+        <Burst x={142} y={162} />
+      </R>
+      <R at={2.9}>
+        <T x={126} y={166} c="g" a="end">ring · IRQ</T>
+        <Ar x1={142} y1={176} x2={142} y2={196} />
+        <Box x={96} y={196} w={92} h={40} />
+        <T x={142} y={213} c="h">core 0</T>
+        <T x={142} y={227} c="s">handles ring</T>
+      </R>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. VII — one job's life through the keys
+   ───────────────────────────────────────────────────────────────── */
+
+function Key({
+  x,
+  y,
+  w,
+  name,
+  note,
+  soft,
+  danger,
+  tone,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  name: string;
+  note: string;
+  soft?: boolean;
+  danger?: boolean;
+  tone?: Tone;
+}) {
+  return (
+    <g>
+      <Box x={x} y={y} w={w} h={36} soft={soft} danger={danger} tone={tone} />
+      <T x={x + w / 2} y={y + 15} c="s">{name}</T>
+      <T x={x + w / 2} y={y + 29} c="t">{note}</T>
+    </g>
+  );
+}
+
+export function Lifecycle() {
+  return (
+    <svg viewBox="0 0 340 318" className="dg-svg" role="img" aria-label="A BullMQ job's life through its Redis keys: add() increments id to mint job 42 and writes its hash; the id goes on the wait list, or on delayed until due; a worker claims it into active with RPOPLPUSH and takes a lock; it finishes in completed or failed; if the lock expires it is caught in stalled and sent back to wait. Every move is appended to the events stream.">
+      <R at={0}>
+        <T x={4} y={12} c="k" a="start">bull:mail: · one job&apos;s life</T>
+        <Key x={4} y={22} w={64} name="you" note="add()" soft />
+        <Ar x1={68} y1={40} x2={92} y2={40} />
+      </R>
+      <R at={0.3}>
+        <Key x={92} y={22} w={80} name="id · string" note="INCR → 42" />
+        <Ar x1={172} y1={40} x2={196} y2={40} />
+      </R>
+      <R at={0.6}>
+        <Key x={196} y={22} w={140} name="42 · hash" note="name · data · opts" />
+      </R>
+
+      <R at={1.0}>
+        <Ar x1={232} y1={58} x2={204} y2={96} />
+        <Key x={140} y={96} w={92} name="wait · list" note="ready" />
+        <line x1={232} y1={114} x2={252} y2={114} className="dg-dash" />
+        <Key x={252} y={96} w={84} name="marker · zset" note="nudge" soft />
+      </R>
+      <R at={1.4}>
+        <Key x={4} y={96} w={100} name="delayed · zset" note="run later" tone="gilt" />
+        <Ar x1={104} y1={114} x2={140} y2={114} />
+        <T x={122} y={108} c="s">due</T>
+      </R>
+
+      <R at={1.9}>
+        <Ar x1={186} y1={132} x2={186} y2={170} strong />
+        <T x={194} y={150} c="a" a="start">claim</T>
+        <T x={194} y={162} c="s" a="start">RPOPLPUSH</T>
+      </R>
+      <R at={2.2}>
+        <Key x={140} y={170} w={92} name="active · list" note="claimed" />
+      </R>
+      <R at={2.5}>
+        <line x1={232} y1={188} x2={252} y2={188} className="dg-dash" />
+        <Key x={252} y={170} w={84} name="42:lock · str" note="token · 30s" tone="gilt" />
+      </R>
+
+      <R at={2.9}>
+        <Ar x1={140} y1={188} x2={104} y2={188} dash />
+        <Key x={4} y={170} w={100} name="stalled · set" note="orphans?" danger />
+        <path d="M30 170 V150 H156" className="dg-dash" />
+        <Ar x1={156} y1={150} x2={156} y2={134} dash />
+        <T x={36} y={146} c="s" a="start">lease gone → back</T>
+      </R>
+
+      <R at={3.4}>
+        <Ar x1={170} y1={206} x2={108} y2={250} />
+        <Ar x1={202} y1={206} x2={262} y2={250} />
+        <Key x={44} y={250} w={112} name="completed · zset" note="done ✓" tone="sage" />
+        <Key x={196} y={250} w={112} name="failed · zset" note="gave up ✗" tone="rose" />
+      </R>
+      <R at={3.9}>
+        <T x={170} y={308} c="s">every move → XADD to the events stream</T>
+      </R>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. VIII — lease, renew, die, stall check, retry
+   ───────────────────────────────────────────────────────────────── */
+
+export function Lease() {
+  const X = (t: number) => r2(56 + t * 3.08);
+  const lanes = { a: 40, lock: 82, check: 128, b: 172 };
+  return (
+    <svg viewBox="0 0 340 230" className="dg-svg" role="img" aria-label="A timeline from 0 to 90 seconds. Worker A claims a job and renews its 30 second lease at 15 and 30 seconds, then crashes at 35 seconds. With nobody renewing, the lease expires at 60 seconds. Stall checks at 20 and 50 seconds find the lease alive; the check at 80 seconds finds the orphan and moves it back to wait, where worker B claims it.">
+      <R at={0}>
+        <T x={4} y={14} c="k" a="start">lease 30s · renewed every 15s</T>
+        <T x={4} y={lanes.a + 4} c="s" a="start">worker A</T>
+        <T x={4} y={lanes.lock + 4} c="s" a="start">lock</T>
+        <T x={4} y={lanes.check + 4} c="s" a="start">checker</T>
+        <T x={4} y={lanes.b + 4} c="s" a="start">worker B</T>
+        <line x1={X(0)} y1={lanes.check} x2={X(90)} y2={lanes.check} className="dg-life" />
+        <line x1={X(0)} y1={204} x2={X(90)} y2={204} className="dg-ln" />
+        {[0, 15, 30, 45, 60, 75, 90].map((t) => (
+          <g key={t}>
+            <line x1={X(t)} y1={204} x2={X(t)} y2={208} className="dg-ln" />
+            <T x={X(t)} y={220} c="s">{t === 0 ? "0s" : `${t}`}</T>
+          </g>
+        ))}
+      </R>
+
+      <R at={0.4}>
+        <rect x={X(0)} y={lanes.a - 6} width={X(35) - X(0)} height={12} rx={1.5} className="dg-fill" />
+        <T x={X(0) + 6} y={lanes.a - 10} c="s" a="start">claims, works…</T>
+      </R>
+      <R at={0.8}>
+        <rect x={X(0)} y={lanes.lock - 5} width={X(35) - X(0)} height={10} rx={1.5} className="dg-box dg-gilt" />
+        {[15, 30].map((t) => (
+          <g key={t}>
+            <line x1={X(t)} y1={lanes.lock - 9} x2={X(t)} y2={lanes.lock + 9} className="dg-ln dg-strong" />
+            <T x={X(t)} y={lanes.lock - 13} c="g">↻</T>
+          </g>
+        ))}
+      </R>
+      <R at={1.4} pop>
+        <path d={`M${X(35) - 5} ${lanes.a - 5} l10 10 m0 -10 l-10 10`} className="dg-ln dg-strong" style={{ stroke: "#9a4a3a" }} />
+      </R>
+      <R at={1.5}>
+        <T x={X(35) + 10} y={lanes.a + 4} c="bad" a="start">crashes</T>
+        <rect x={X(35)} y={lanes.lock - 5} width={X(60) - X(35)} height={10} rx={1.5} className="dg-box dg-danger" />
+        <T x={X(47.5)} y={lanes.lock + 20} c="s">nobody renewing</T>
+        <line x1={X(60)} y1={lanes.lock - 9} x2={X(60)} y2={lanes.lock + 9} className="dg-ln" />
+        <T x={X(60) + 5} y={lanes.lock + 4} c="s" a="start">expires</T>
+      </R>
+
+      {[20, 50].map((t, i) => (
+        <R at={2.0 + i * 0.4} pop key={t}>
+          <circle cx={X(t)} cy={lanes.check} r={5} className="dg-box dg-sage" />
+          <T x={X(t)} y={lanes.check + 18} c="ok">alive ✓</T>
+        </R>
+      ))}
+      <R at={2.8} pop>
+        <circle cx={X(80)} cy={lanes.check} r={5} className="dg-fill" />
+      </R>
+      <R at={2.9}>
+        <T x={X(80) - 9} y={lanes.check - 9} c="a" a="end">orphan → wait</T>
+        <Ar x1={X(80)} y1={lanes.check + 6} x2={X(82) + 2} y2={lanes.b - 7} dash />
+      </R>
+      <R at={3.4}>
+        <rect x={X(82)} y={lanes.b - 6} width={X(90) - X(82)} height={12} rx={1.5} className="dg-fill-sage" />
+        <T x={X(82) - 6} y={lanes.b + 4} c="s" a="end">claims it, retries</T>
+      </R>
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FIG. IX — a context switch
+   ───────────────────────────────────────────────────────────────── */
+
+function Tcb({ x, name, pc, tone }: { x: number; name: string; pc: string; tone: Tone }) {
+  const y = 160;
+  return (
+    <g>
+      <Box x={x} y={y} w={150} h={96} tone={tone} />
+      <T x={x + 12} y={y + 20} c="h" a="start">{name}</T>
+      <T x={x + 12} y={y + 40} c="s" a="start">where I am</T>
+      <T x={x + 110} y={y + 40} c="t" a="end">{pc}</T>
+      <T x={x + 12} y={y + 56} c="s" a="start">what I hold</T>
+      <T x={x + 110} y={y + 56} c="t" a="end">regs</T>
+      <T x={x + 12} y={y + 72} c="s" a="start">how I got here</T>
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x={x + 118} y={y + 22 + i * 14} width={22} height={11} rx={1} className="dg-box" />
+      ))}
+      <T x={x + 129} y={y + 76} c="s">stack</T>
+    </g>
+  );
+}
+
+export function Switch() {
+  return (
+    <svg viewBox="0 0 340 266" className="dg-svg" role="img" aria-label="A context switch. A timer ring hits core 0 while it runs thread A. The kernel saves A's registers into A's record, picks thread B, and loads B's saved registers into the core. Each thread record holds where it is, what it holds, and its own stack.">
+      <R at={0}>
+        <Box x={110} y={24} w={120} h={60} />
+        <T x={170} y={44} c="h">core 0</T>
+        <T x={170} y={59} c="s">PC · SP · registers</T>
+        <Tcb x={4} name="thread A" pc="0x4f2" tone="gilt" />
+        <Tcb x={186} name="thread B" pc="0x9a0" tone="sage" />
+        <rect x={198} y={242} width={60} height={7} rx={1} className="dg-fill-sage" />
+      </R>
+      <R at={0.3} pop>
+        <Burst x={52} y={50} />
+      </R>
+      <R at={0.4}>
+        <T x={52} y={30} c="g">tick → ring</T>
+        <Ar x1={68} y1={52} x2={110} y2={54} />
+      </R>
+
+      <R at={0.9}>
+        <Ar x1={140} y1={84} x2={84} y2={160} />
+        <T x={104} y={114} c="g" a="end">① save A</T>
+      </R>
+      <Mv at={1.0} dx={16 - 140} dy={242 - 70} dur={1.0}>
+        <rect x={16} y={242} width={60} height={7} rx={1} className="dg-fill-gilt" />
+      </Mv>
+
+      <R at={2.0}>
+        <T x={170} y={128} c="a">② pick B</T>
+      </R>
+
+      <R at={2.5}>
+        <Ar x1={256} y1={160} x2={200} y2={84} />
+        <T x={236} y={114} c="ok" a="start">③ load B</T>
+      </R>
+      <Mv at={2.6} dx={140 - 198} dy={70 - 242} dur={1.0}>
+        <rect x={140} y={70} width={60} height={7} rx={1} className="dg-fill-sage" />
+      </Mv>
+      <R at={3.6}>
+        <T x={170} y={146} c="ok">now running: B</T>
       </R>
     </svg>
   );

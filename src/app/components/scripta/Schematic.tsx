@@ -117,6 +117,22 @@ const GLYPHS: Record<SchematicKey, React.ReactNode> = {
       <circle cx="123" cy="30" r="2.5" fill={STROKE} />
     </>
   ),
+  /* cron piece — a small triptych: a quartz point, a job card, a chip. */
+  cron: (
+    <>
+      <g stroke={STROKE} strokeWidth={1} fill="none" strokeLinejoin="round">
+        <path d="M60 56 V24 A34 34 0 0 1 82 4 A34 34 0 0 1 104 24 V56 Z" />
+        <path d="M112 56 V20 A40 40 0 0 1 138 0 A40 40 0 0 1 164 20 V56 Z" />
+        <path d="M172 56 V24 A34 34 0 0 1 194 4 A34 34 0 0 1 216 24 V56 Z" />
+        <path d="M82 20 L88 27 V48 H76 V27 Z" />
+        <rect x="126" y="22" width="24" height="26" />
+        <path d="M130 30 H146 M130 36 H146 M130 42 H140" />
+        <rect x="185" y="27" width="18" height="18" />
+        <path d="M189 23 V27 M194 23 V27 M199 23 V27 M189 45 V49 M194 45 V49 M199 45 V49" />
+      </g>
+      <path d="M44 58 H232" stroke={STROKE} strokeWidth={1} />
+    </>
+  ),
 };
 
 export default function Schematic({

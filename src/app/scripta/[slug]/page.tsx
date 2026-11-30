@@ -26,6 +26,7 @@ const HERO_CAPTION: Record<SchematicKey, string> = {
   graph: "Complexity fanned outward, toward the leaves, where it stays cheap.",
   ptr: "Budget ratio in, creature state out — *ptr lives on the number Cursor stopped showing.",
   tls: "Encrypted in, plain out — TLS ends at the load balancer so the members behind it never have to.",
+  cron: "The clock rings, the job is written down, a thread does the work. Lose any link and you lose a job.",
 };
 
 export function generateStaticParams() {
